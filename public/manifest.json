@@ -1,0 +1,12 @@
+{
+  "name": "Salah Tracker",
+  "short_name": "Salah",
+  "description": "Track your daily prayers, read the Quran, and grow your consistency.",
+  "start_url": "/#home",
+  "display": "standalone",
+  "background_color": "#f6f8f6",
+  "theme_color": "#064e3b",
+  "icons": [
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
