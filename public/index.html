@@ -3,149 +3,452 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Salah  Reminder — Premium Salah Dashboard</title>
-    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <title>Salah Tracker — Premium Salah Dashboard</title>
+    <meta name="theme-color" content="#064e3b">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="icons/icon.svg">
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Noto+Nastaliq+Urdu:wght@400;600&family=Noto+Sans+Devanagari:wght@400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="v2.css">
 </head>
 <body>
 
-    <div id="authModal" class="auth-modal-overlay">
+    <!-- ── AUTH ── -->
+    <div id="authModal" class="auth-modal-overlay" style="display:none;">
         <div class="auth-card">
+            <button type="button" id="authClose" class="icon-btn auth-close" onclick="$('authModal').style.display='none'" aria-label="Close" style="display:none;">✕</button>
             <div class="auth-header">
                 <h2>Salah Tracker</h2>
-                <p id="authSubTitle">Sign in to sync your spiritual records</p>
+                <p id="authSubTitle">Sign in to sync your records on every device</p>
             </div>
             <div id="authError" class="auth-error-msg" style="display:none;"></div>
-            <div class="auth-form">
+            <form class="auth-form" onsubmit="event.preventDefault(); handleAuthSubmit();">
                 <div class="form-group">
-                    <label>Username</label>
-                    <input type="text" id="authUsername" placeholder="Enter your username..." autocomplete="off">
+                    <label for="authUsername">Username</label>
+                    <input type="text" id="authUsername" placeholder="Enter your username..." autocomplete="username">
                 </div>
                 <div class="form-group">
-                    <label>Password</label>
-                    <input type="password" id="authPassword" placeholder="••••••••">
+                    <label for="authPassword">Password</label>
+                    <input type="password" id="authPassword" placeholder="••••••••" autocomplete="current-password">
                 </div>
-                <button id="btnAuthAction" onclick="handleAuthSubmit()" class="btn-auth-submit">Sign In</button>
-                
-                <button onclick="handleGuestSkip()" class="btn-auth-skip">
-                    ✨ Skip & Explore as Guest
-                </button>
-
+                <button type="submit" id="btnAuthAction" class="btn-auth-submit">Sign In</button>
+                <button type="button" onclick="handleGuestSkip()" class="btn-auth-skip">✨ Skip & Explore as Guest</button>
+                <p class="auth-hint">Guest progress is saved on this device. Create an account later and it moves with you.</p>
                 <div class="auth-toggle-prompt">
-                    <span id="authToggleText">New to Bilal Reminder?</span> 
+                    <span id="authToggleText">New to Salah Tracker?</span>
                     <a href="javascript:void(0)" onclick="toggleAuthMode()" id="authLinkToggle">Create an Account</a>
                 </div>
-            </div>
+            </form>
         </div>
     </div>
 
+    <!-- ── HEADER ── -->
     <header>
-        <div class="salah-logo">
-    <span class="logo-dot"></span>
-    Your Salah Tracker
-</div>
-        <nav>
-            <a href="#home" class="nav-link active">Dashboard</a>
-            <a href="#prayers" class="nav-link">Prayer Times</a>
-            <a href="#hadith" class="nav-link">Daily Light</a>
-            <a href="#chat" class="nav-link">Community</a>
-            <button onclick="handleLogout()" class="btn-logout">Logout</button>
+        <div class="salah-logo"><span class="logo-dot"></span>Your Salah Tracker</div>
+        <nav id="mainNav">
+            <a href="#home" class="nav-link" data-view="home">Dashboard</a>
+            <a href="#insights" class="nav-link" data-view="insights">Insights</a>
+            <a href="#quran" class="nav-link" data-view="quran">Quran</a>
+            <a href="#books" class="nav-link" data-view="books">Books</a>
+            <a href="#sahaba" class="nav-link" data-view="sahaba">Sahaba</a>
+            <a href="#tools" class="nav-link" data-view="tools">Tools</a>
+            <a href="#community" class="nav-link" data-view="community">Community</a>
+            <a href="#admin" class="nav-link admin-only" data-view="admin" style="display:none;">Admin</a>
         </nav>
+        <div class="header-actions">
+            <button class="icon-btn" onclick="openSettings()" title="Settings" aria-label="Settings">⚙️</button>
+            <button id="btnAccount" onclick="handleLogout()" class="btn-logout">Logout</button>
+        </div>
     </header>
 
-    <section id="home" class="hero">
-        <div class="hero-backdrop"></div>
-        <div class="hero-content">
-            <div class="quran-verse">"Indeed, prayer prohibits immorality and wrongdoing." — Quran 29:45</div>
-            <h1> Allahummabarik <span id="userGreeting"✨>Believer</span>✨</h1>
-            
-            <div class="app-meta-badge">
-                <span id="dateLocDisplay" class="meta-item">📍 Fetching secure satellite location coordinates...</span>
-                <span class="meta-divider">|</span>
-                <span id="hijriDate" class="meta-item">🌙 Syncing Hijri...</span>
+    <!-- ═════════════ VIEW: HOME ═════════════ -->
+    <div class="view" id="view-home">
+        <section class="hero">
+            <div class="hero-backdrop"></div>
+            <div class="hero-content">
+                <div class="quran-verse">"Indeed, prayer prohibits immorality and wrongdoing." — Quran 29:45</div>
+                <h1>Allahumma barik, <span id="userGreeting">Believer</span> ✨</h1>
+                <div class="app-meta-badge">
+                    <span id="dateLocDisplay" class="meta-item">📍 Finding your location...</span>
+                    <span class="meta-divider">|</span>
+                    <span id="hijriDate" class="meta-item">🌙 ...</span>
+                </div>
+                <div class="countdown-card">
+                    <span id="nextPrayerName">Next Prayer</span>
+                    <div id="countdownTimer">00:00:00</div>
+                    <span id="currentWindow" class="current-window"></span>
+                </div>
             </div>
+        </section>
 
-            <div class="countdown-card">
-                <span id="nextPrayerName">Next Commandment</span>
-                <div id="countdownTimer">00:00:00</div>
+        <main class="dashboard-wrapper">
+            <section class="analytics-section">
+                <div class="analytics-grid six">
+                    <div class="analytics-card"><span class="a-icon">📿</span><div class="a-info"><span class="a-label">Total Namaz Offered</span><strong id="analytics-total-prayers">0 Prayers</strong></div></div>
+                    <div class="analytics-card"><span class="a-icon">📅</span><div class="a-info"><span class="a-label">Days Logged</span><strong id="analytics-total-days">0 Days</strong></div></div>
+                    <div class="analytics-card-highlight"><span class="a-icon">✨</span><div class="a-info"><span class="a-label">Consistency</span><strong id="analytics-efficiency">0%</strong></div></div>
+                    <div class="analytics-card"><span class="a-icon">🔥</span><div class="a-info"><span class="a-label">Current Streak</span><strong id="analytics-streak">0 Days</strong></div></div>
+                    <div class="analytics-card"><span class="a-icon">🏆</span><div class="a-info"><span class="a-label">Best Streak</span><strong id="analytics-best">0 Days</strong></div></div>
+                    <div class="analytics-card"><span class="a-icon">🕌</span><div class="a-info"><span class="a-label">With Jamaat</span><strong id="analytics-jamaat">0%</strong></div></div>
+                </div>
+            </section>
+
+            <section class="overview-section block">
+                <h2 class="section-title">☀️ Important Timings</h2>
+                <div class="timings-mini-grid">
+                    <div class="timing-box"><span>🌅 Sunrise</span><strong id="time-sunrise">--:--</strong></div>
+                    <div class="timing-box"><span>☀️ Zawal (Dhuhr)</span><strong id="time-dhuhr">--:--</strong></div>
+                    <div class="timing-box"><span>🌇 Maghrib</span><strong id="time-maghrib">--:--</strong></div>
+                    <div class="timing-box"><span>🌌 Mid-Night</span><strong id="time-midnight">--:--</strong></div>
+                    <div class="timing-box-highlight"><span>📿 Tahajjud (Last Third)</span><strong id="time-lastThird">--:--</strong></div>
+                </div>
+            </section>
+
+            <section class="progress-section block">
+                <div class="progress-card-wrap">
+                    <div class="progress-header"><h3 id="progressTitle">Today's Progress</h3><span id="progressLabel">0 / 5 Completed</span></div>
+                    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+                </div>
+            </section>
+
+            <section id="prayers" class="prayer-section block">
+                <div class="section-head">
+                    <h2 class="section-title">Daily Namaz Tracker</h2>
+                    <div class="date-nav">
+                        <button class="chip-btn" onclick="shiftViewDate(-1)" aria-label="Previous day">◀</button>
+                        <span id="viewDateLabel">Today</span>
+                        <button class="chip-btn" id="btnNextDay" onclick="shiftViewDate(1)" aria-label="Next day">▶</button>
+                        <button class="chip-btn" id="btnToday" onclick="setViewDate(todayKey())" style="display:none;">Today</button>
+                    </div>
+                </div>
+                <p class="section-hint">Tap how you prayed: 🕌 Jamaat · ✅ On time · ⏰ Late/Qaza · ✖ Missed. Tap again to clear.</p>
+                <div class="prayer-container" id="prayerGrid"></div>
+            </section>
+
+            <section class="habits-section block">
+                <h2 class="section-title">🌙 Sunnah & Daily Habits</h2>
+                <div class="habits-grid" id="habitsGrid"></div>
+                <div class="habit-extra">
+                    <div class="quran-pages">
+                        <span>📖 Quran pages read</span>
+                        <div class="stepper">
+                            <button onclick="changeQuranPages(-1)" aria-label="Fewer pages">−</button>
+                            <strong id="quranPages">0</strong>
+                            <button onclick="changeQuranPages(1)" aria-label="More pages">+</button>
+                        </div>
+                    </div>
+                    <textarea id="dayNote" maxlength="500" placeholder="Reflection / note for this day (optional)..." onchange="saveNote()"></textarea>
+                </div>
+            </section>
+
+            <section class="hadith-section block">
+                <div class="hadith-card compact">
+                    <div class="hadith-header"><div class="line"></div><span class="ornament">✨ Hadith of the Day ✨</span><div class="line"></div></div>
+                    <p id="dailyHadithArabic" class="arabic-text">...</p>
+                    <p id="dailyHadithText" class="english-text">Loading...</p>
+                    <span id="dailyHadithSource" class="hadith-meta"></span>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- ═════════════ VIEW: INSIGHTS ═════════════ -->
+    <div class="view" id="view-insights">
+        <main class="dashboard-wrapper page">
+            <h1 class="page-title">📊 Insights</h1>
+            <div class="card block">
+                <div class="card-head"><h3>Prayer calendar (last 26 weeks)</h3><span class="muted small">Tap a day to open it</span></div>
+                <div class="viz-root heatmap-wrap"><div id="heatmap" class="heatmap"></div></div>
+                <div class="heat-legend"><span>0</span><i class="h0"></i><i class="h1"></i><i class="h2"></i><i class="h3"></i><i class="h4"></i><i class="h5"></i><span>5 prayers</span></div>
             </div>
+            <div class="insight-grid">
+                <div class="card">
+                    <div class="card-head"><h3>Last 7 days</h3><span class="muted small">Prayers offered per day</span></div>
+                    <div id="weekChart" class="viz-root bar-chart"></div>
+                </div>
+                <div class="card">
+                    <div class="card-head"><h3>By prayer (last 30 days)</h3><span class="muted small">Which prayer needs attention?</span></div>
+                    <div id="perPrayerChart" class="viz-root hbar-chart"></div>
+                </div>
+            </div>
+            <div class="card block">
+                <div class="card-head"><h3>How you prayed (last 30 days)</h3></div>
+                <div id="statusChart" class="viz-root"></div>
+            </div>
+            <div class="card block">
+                <div class="card-head"><h3>🏅 Achievements</h3><span class="muted small" id="badgeCount"></span></div>
+                <div id="badges" class="badges-grid"></div>
+            </div>
+            <div class="card block">
+                <div class="card-head"><h3>📋 History table</h3>
+                    <button class="btn-premium-action small" onclick="exportCSV()">⬇ Export CSV</button></div>
+                <div class="table-wrap"><table class="data-table" id="historyTable"></table></div>
+            </div>
+        </main>
+    </div>
+
+    <!-- ═════════════ VIEW: QURAN ═════════════ -->
+    <div class="view" id="view-quran">
+        <main class="dashboard-wrapper page">
+            <div class="quran-top">
+                <h1 class="page-title">📖 Al-Quran al-Kareem</h1>
+                <div class="quran-controls">
+                    <label class="toggle-pill"><input type="checkbox" id="qTrUr" checked onchange="quranPrefsChanged()"> اردو</label>
+                    <label class="toggle-pill"><input type="checkbox" id="qTrHi" onchange="quranPrefsChanged()"> हिन्दी</label>
+                    <label class="toggle-pill"><input type="checkbox" id="qTrEn" checked onchange="quranPrefsChanged()"> English</label>
+                    <select id="qFontSize" onchange="quranPrefsChanged()" aria-label="Arabic font size">
+                        <option value="1.7">A</option><option value="2.1" selected>A+</option><option value="2.6">A++</option><option value="3.2">A+++</option>
+                    </select>
+                </div>
+            </div>
+            <div id="quranResume" class="resume-bar" style="display:none;"></div>
+            <div id="quranIndex">
+                <div class="quran-tabs">
+                    <button class="tab active" data-qtab="surah" onclick="setQuranTab('surah')">Surah</button>
+                    <button class="tab" data-qtab="juz" onclick="setQuranTab('juz')">Para (Juz)</button>
+                    <input type="search" id="surahSearch" placeholder="Search surah name or number..." oninput="renderSurahList()">
+                </div>
+                <div id="surahList" class="surah-list"><p class="muted">Loading surahs...</p></div>
+            </div>
+            <div id="quranReader" style="display:none;">
+                <div class="reader-bar">
+                    <button class="chip-btn" onclick="closeReader()">← All Surahs</button>
+                    <div class="reader-title" id="readerTitle"></div>
+                    <div class="reader-actions">
+                        <button class="chip-btn" id="btnPlaySurah" onclick="toggleSurahAudio()">▶ Play Surah</button>
+                    </div>
+                </div>
+                <audio id="surahAudio" preload="none"></audio>
+                <div id="bismillah" class="bismillah indopak">بِسۡمِ اللّٰهِ الرَّحۡمٰنِ الرَّحِيۡمِ</div>
+                <div id="ayahList" class="ayah-list"></div>
+                <div class="reader-footer">
+                    <button class="chip-btn" id="btnPrevSurah" onclick="openPrevNext(-1)">← Previous</button>
+                    <button class="chip-btn" id="btnLoadMore" onclick="loadMoreAyahs()" style="display:none;">Load more ayahs</button>
+                    <button class="chip-btn" id="btnNextSurah" onclick="openPrevNext(1)">Next →</button>
+                </div>
+                <p class="muted small center">Text: IndoPak script · Translations: Fateh Muhammad Jalandhari (Urdu), Azizul Haque al-Umari (Hindi), Saheeh International (English) · Recitation: Mishary Alafasy · Data from Quran.com</p>
+            </div>
+        </main>
+    </div>
+
+    <!-- ═════════════ VIEW: BOOKS ═════════════ -->
+    <div class="view" id="view-books">
+        <main class="dashboard-wrapper page">
+            <h1 class="page-title">📚 Islamic Library</h1>
+            <div class="filter-row">
+                <input type="search" id="bookSearch" placeholder="Search books or authors..." oninput="renderBooks()">
+                <div id="bookCats" class="chip-row"></div>
+            </div>
+            <h3 class="sub-title" id="uploadsTitle" style="display:none;">📥 From our library</h3>
+            <div id="uploadedBooks" class="books-grid"></div>
+            <h3 class="sub-title">🌐 Recommended free reading</h3>
+            <div id="curatedBooks" class="books-grid"></div>
+        </main>
+        <div id="pdfViewer" class="pdf-overlay" style="display:none;">
+            <div class="pdf-bar"><strong id="pdfTitle"></strong>
+                <div><a id="pdfOpenNew" target="_blank" rel="noopener" class="chip-btn">Open in new tab</a>
+                <button class="chip-btn" onclick="closePdf()">✕ Close</button></div></div>
+            <iframe id="pdfFrame" title="Book reader"></iframe>
         </div>
-    </section>
+    </div>
 
-    <main class="dashboard-wrapper">
-        <section id="analytics" class="analytics-section" style="margin-top:-40px; position:relative; z-index:10; margin-bottom:40px;">
-            <div class="analytics-grid">
-                <div class="analytics-card">
-                    <span class="a-icon">📿</span>
-                    <div class="a-info"><span class="a-label">Total Namaz Offered</span><strong id="analytics-total-prayers">0 Prayers</strong></div>
+    <!-- ═════════════ VIEW: SAHABA ═════════════ -->
+    <div class="view" id="view-sahaba">
+        <main class="dashboard-wrapper page">
+            <h1 class="page-title">⭐ Stories of the Sahaba</h1>
+            <p class="muted">The Companions of the Prophet ﷺ — may Allah be pleased with them. Each story lists its sources so you can read further.</p>
+            <div class="filter-row">
+                <input type="search" id="sahabaSearch" placeholder="Search companions..." oninput="renderSahaba()">
+                <div id="sahabaTags" class="chip-row"></div>
+            </div>
+            <div id="sahabaList" class="sahaba-grid"></div>
+            <div id="sahabaStory" class="story-view" style="display:none;"></div>
+        </main>
+    </div>
+
+    <!-- ═════════════ VIEW: TOOLS ═════════════ -->
+    <div class="view" id="view-tools">
+        <main class="dashboard-wrapper page">
+            <h1 class="page-title">🧭 Tools</h1>
+            <div class="tools-grid">
+                <div class="card tool-card">
+                    <h3>🕋 Qibla Direction</h3>
+                    <div class="compass" id="compass">
+                        <div class="compass-dial" id="compassDial">
+                            <span class="cd n">N</span><span class="cd e">E</span><span class="cd s">S</span><span class="cd w">W</span>
+                            <div class="qibla-needle" id="qiblaNeedle"><span>🕋</span></div>
+                        </div>
+                    </div>
+                    <p class="center"><strong id="qiblaDeg">--°</strong> from North</p>
+                    <p class="muted small center" id="qiblaHint">On phones, tap the button and hold the phone flat.</p>
+                    <button class="btn-premium-action" onclick="enableCompass()">Use phone compass</button>
                 </div>
-                <div class="analytics-card">
-                    <span class="a-icon">📅</span>
-                    <div class="a-info"><span class="a-label">Days Logged</span><strong id="analytics-total-days">0 Days</strong></div>
+
+                <div class="card tool-card">
+                    <h3>📿 Tasbih Counter</h3>
+                    <select id="dhikrSelect" onchange="selectDhikr()"></select>
+                    <p class="arabic-text small-ar" id="dhikrArabic"></p>
+                    <button class="tasbih-btn" id="tasbihBtn" onclick="tasbihTap()">
+                        <span id="tasbihCount">0</span><small id="tasbihTarget">/ 33</small>
+                    </button>
+                    <div class="tasbih-actions">
+                        <button class="chip-btn" onclick="tasbihReset()">↺ Reset</button>
+                        <span class="muted small">Today total: <strong id="tasbihToday">0</strong></span>
+                        <label class="small"><input type="checkbox" id="tasbihVibrate" checked> Vibrate</label>
+                    </div>
                 </div>
-                <div class="analytics-card-highlight">
-                    <span class="a-icon">✨</span>
-                    <div class="a-info"><span class="a-label">Spiritual Consistency</span><strong id="analytics-efficiency">0%</strong></div>
+
+                <div class="card tool-card">
+                    <h3>🔁 Qaza (Make-up) Tracker</h3>
+                    <p class="muted small">Record prayers you owe and count them down as you make them up.</p>
+                    <div id="qazaList" class="qaza-list"></div>
+                    <p class="center">Remaining: <strong id="qazaTotal">0</strong> · Made up: <strong id="qazaMade">0</strong></p>
                 </div>
             </div>
-        </section>
 
-        <section class="overview-section" style="margin-bottom: 40px;">
-            <h2 class="section-title">☀️ IMPORTANT TIMINGS</h2>
-            <div class="timings-mini-grid">
-                <div class="timing-box"><span>🌅 Sunrise</span><strong id="time-sunrise">--:--</strong></div>
-                <div class="timing-box"><span>☀️ Zawal Peak</span><strong id="time-dhuhr">--:--</strong></div>
-                <div class="timing-box"><span>🌇 Maghrib Time</span><strong id="time-maghrib">--:--</strong></div>
-                <div class="timing-box"><span>🌌 Mid-Night</span><strong id="time-midnight">--:--</strong></div>
-                <div class="timing-box-highlight"><span>📿 Tahajjud Horizon</span><strong id="time-lastThird">--:--</strong></div>
-            </div>
-        </section>
-
-        <section class="progress-section" style="margin-bottom:45px;">
-            <div class="progress-card-wrap">
-                <div class="progress-header"><h3>Today's Progress Metric</h3><span id="progressLabel">0 / 5 Completed</span></div>
-                <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
-            </div>
-        </section>
-
-        <section id="prayers" class="prayer-section" style="margin-bottom:50px;">
-            <h2 class="section-title">Daily Namaz Tracker & Checklist</h2>
-            <div class="prayer-container" id="prayerGrid">
+            <div class="card block">
+                <div class="card-head">
+                    <h3>🗓️ Monthly Prayer Timetable</h3>
+                    <div class="date-nav">
+                        <button class="chip-btn" onclick="shiftTimetable(-1)" aria-label="Previous month">◀</button>
+                        <span id="ttLabel"></span>
+                        <button class="chip-btn" onclick="shiftTimetable(1)" aria-label="Next month">▶</button>
+                        <button class="chip-btn" onclick="window.print()">🖨 Print</button>
+                    </div>
                 </div>
-        </section>
-
-        <section id="hadith" class="hadith-section" style="margin-bottom:50px;">
-            <div class="hadith-card">
-                <div class="hadith-header"><div class="line"></div><span class="ornament">✨ Hadith of the Day ✨</span><div class="line"></div></div>
-                <p id="hadithArabic" class="arabic-text">...</p>
-                <p id="hadithText" class="english-text">Loading prophetic illumination stream...</p>
-                <span id="hadithSource" class="hadith-meta">— Loading Citation</span>
-                <button onclick="loadHadith()" class="btn-premium-action">Read Another Narration</button>
+                <div class="table-wrap"><table class="data-table" id="timetable"></table></div>
             </div>
-        </section>
+        </main>
+    </div>
 
-        <section id="chat" class="chat-section" style="margin-bottom:60px;">
-            <div class="chat-luxury-container">
-                <div class="chat-header-row">
-                    <h2>💬 Global Reflection Hub</h2>
-                    <div class="anon-badge"><span class="indicator"></span> Active Session: <strong id="myAlias">Profile Token</strong></div>
+    <!-- ═════════════ VIEW: COMMUNITY (v1 hadith + chat) ═════════════ -->
+    <div class="view" id="view-community">
+        <main class="dashboard-wrapper page">
+            <section id="hadith" class="hadith-section block">
+                <div class="hadith-card">
+                    <div class="hadith-header"><div class="line"></div><span class="ornament">✨ Daily Light ✨</span><div class="line"></div></div>
+                    <p id="hadithArabic" class="arabic-text">...</p>
+                    <p id="hadithText" class="english-text">Loading...</p>
+                    <span id="hadithSource" class="hadith-meta">—</span>
+                    <div class="hadith-actions">
+                        <button onclick="loadHadith()" class="btn-premium-action">Read Another Narration</button>
+                        <button onclick="shareHadith()" class="btn-premium-action alt">↗ Share</button>
+                    </div>
                 </div>
-                <div class="chat-messages" id="chatMessages"></div>
-                <div class="chat-footer-input">
-                    <input type="text" id="chatInput" placeholder="Write a reflection or thought..." maxlength="300" onkeydown="if(event.key==='Enter')sendChat()">
-                    <button class="btn-send-chat" onclick="sendChat()">➤</button>
+            </section>
+            <section id="chat" class="chat-section block">
+                <div class="chat-luxury-container">
+                    <div class="chat-header-row">
+                        <h2>💬 Global Reflection Hub</h2>
+                        <div class="anon-badge"><span class="indicator"></span> <strong id="myAlias">—</strong> · <span id="onlineCount">0</span> online</div>
+                    </div>
+                    <div class="chat-messages" id="chatMessages"></div>
+                    <div class="chat-footer-input">
+                        <input type="text" id="chatInput" placeholder="Write a reflection or thought..." maxlength="300" onkeydown="if(event.key==='Enter')sendChat()">
+                        <button class="btn-send-chat" onclick="sendChat()" aria-label="Send">➤</button>
+                    </div>
                 </div>
+                <p class="muted small">Messages are visible to everyone and disappear after 24 hours.</p>
+            </section>
+        </main>
+    </div>
+
+    <!-- ═════════════ VIEW: ADMIN ═════════════ -->
+    <div class="view" id="view-admin">
+        <main class="dashboard-wrapper page">
+            <h1 class="page-title">🛠 Admin</h1>
+            <div class="card block">
+                <h3>📥 Upload a book (PDF)</h3>
+                <p class="muted small">Only upload books you have the right to share.</p>
+                <form id="bookUploadForm" class="form-grid" onsubmit="event.preventDefault(); uploadBook();">
+                    <input name="title" placeholder="Title *" required>
+                    <input name="author" placeholder="Author">
+                    <input name="category" placeholder="Category (e.g. Fiqh)">
+                    <input name="lang" placeholder="Language (e.g. Urdu)">
+                    <textarea name="description" placeholder="Short description" maxlength="500"></textarea>
+                    <input type="file" name="file" accept="application/pdf" required>
+                    <button class="btn-premium-action" type="submit">Upload</button>
+                    <span id="uploadMsg" class="small"></span>
+                </form>
+                <div id="adminBooks" class="admin-list"></div>
             </div>
-        </section>
-    </main>
+            <div class="card block">
+                <h3>📲 WhatsApp</h3>
+                <div id="waStatus" class="muted">Loading...</div>
+                <img id="waQr" alt="WhatsApp QR code" style="display:none;" class="wa-qr">
+                <div class="form-row">
+                    <input id="waTestTo" placeholder="Test number e.g. 919876543210">
+                    <button class="chip-btn" onclick="waTest()">Send test</button>
+                </div>
+                <h4 class="sub-title">Groups</h4>
+                <p class="muted small">Groups appear here once the bot number is added to them (web.js mode only).</p>
+                <div id="waGroups" class="admin-list"></div>
+            </div>
+        </main>
+    </div>
+
+    <!-- ── SETTINGS ── -->
+    <div id="settingsModal" class="auth-modal-overlay" style="display:none;" onclick="if(event.target===this)closeSettings()">
+        <div class="auth-card settings-card">
+            <div class="card-head"><h2>⚙️ Settings</h2><button class="icon-btn" onclick="closeSettings()" aria-label="Close">✕</button></div>
+
+            <h4 class="sub-title">Prayer times</h4>
+            <div class="form-group"><label for="setMethod">Calculation method</label><select id="setMethod"></select></div>
+            <div class="form-group"><label for="setMadhab">Asr calculation (Madhab)</label>
+                <select id="setMadhab"><option value="Hanafi">Hanafi (later Asr)</option><option value="Shafi">Shafi'i / Maliki / Hanbali</option></select></div>
+            <div class="form-group"><label for="setClock">Clock</label>
+                <select id="setClock"><option value="12">12-hour</option><option value="24">24-hour</option></select></div>
+
+            <h4 class="sub-title">Location</h4>
+            <div class="form-row">
+                <input id="citySearch" placeholder="Search a city (or use GPS)">
+                <button class="chip-btn" onclick="searchCity()">Search</button>
+                <button class="chip-btn" onclick="useGps()">📍 GPS</button>
+            </div>
+            <div id="cityResults" class="city-results"></div>
+            <p class="muted small" id="currentLoc"></p>
+
+            <h4 class="sub-title">Appearance</h4>
+            <div class="form-group"><select id="setTheme"><option value="auto">Match device</option><option value="light">Light</option><option value="dark">Dark</option></select></div>
+
+            <h4 class="sub-title">Browser notifications</h4>
+            <label class="check-line"><input type="checkbox" id="setNotify"> Remind me at prayer times (while the app is open or installed)</label>
+            <div class="form-group"><label for="setNotifyOffset">Remind me</label>
+                <select id="setNotifyOffset"><option value="0">At prayer time</option><option value="5">5 min before</option><option value="10">10 min before</option><option value="15">15 min before</option><option value="30">30 min before</option></select></div>
+            <label class="check-line"><input type="checkbox" id="setSound" checked> Play a soft chime</label>
+
+            <div id="waSettings">
+                <h4 class="sub-title">📲 WhatsApp reminders</h4>
+                <div id="waSettingsBody" class="muted small">Loading...</div>
+            </div>
+
+            <h4 class="sub-title">Your data</h4>
+            <div class="form-row">
+                <button class="chip-btn" onclick="exportCSV()">⬇ Export CSV</button>
+                <button class="chip-btn" onclick="exportJSON()">⬇ Backup JSON</button>
+            </div>
+
+            <button class="btn-auth-submit" onclick="saveSettings()">Save settings</button>
+        </div>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <div id="vizTip" class="viz-tip" role="tooltip"></div>
 
     <footer>
-        <div class="footer-content">
-            <p>&copy; Developed  By  AfraazUL Haque .</p>
-        </div> 
+        <div class="footer-content"><p>&copy; Developed by AfraazUL Haque · v2</p></div>
     </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/socket.io-client@4.7.2/dist/socket.io.min.js"></script>
-    <script src="app.js"></script>
+    <script src="js/core.js"></script>
+    <script src="js/tracker.js"></script>
+    <script src="js/insights.js"></script>
+    <script src="js/tools.js"></script>
+    <script src="js/quran.js"></script>
+    <script src="js/library.js"></script>
+    <script src="js/community.js"></script>
+    <script src="js/settings.js"></script>
+    <script src="js/main.js"></script>
 </body>
 </html>

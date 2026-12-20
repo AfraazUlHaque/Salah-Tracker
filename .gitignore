@@ -19,3 +19,4 @@ logs
 npm-debug.log*
 
 .wwebjs_auth/
+uploads/
